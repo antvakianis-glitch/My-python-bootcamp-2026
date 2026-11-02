@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}{% if is_edit %}Edit Cafe{% else %}Add Cafe{% endif %}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center my-4">
+    <div class="col-md-6">
+        <h2 class="mb-4">{% if is_edit %}Edit Cafe{% else %}Add a New Cafe{% endif %}</h2>
+
+        <form method="POST">
+            <div class="mb-3">
+                <label for="name" class="form-label">Cafe name</label>
+                <input type="text" class="form-control" id="name" name="name"
+                       value="{{ data.name or '' }}" required>
+            </div>
+
+            <div class="mb-3">
+                <label for="location" class="form-label">Location</label>
+                <input type="text" class="form-control" id="location" name="location"
+                       value="{{ data.location or '' }}" required>
+            </div>
+
+            <div class="mb-3">
+                <label for="seats" class="form-label">Number of Seats</label>
+                <input type="text" class="form-control" id="seats" name="seats"
+                       value="{{ data.seats or '' }}" placeholder="e.g. 20-30" required>
+            </div>
+
+            <div class="mb-3">
+                <label for="coffee_price" class="form-label">Coffee Price</label>
+                <input type="text" class="form-control" id="coffee_price" name="coffee_price"
+                       value="{{ data.coffee_price or '' }}" placeholder="e.g. £2.50" required>
+            </div>
+
+            <div class="mb-3">
+                <label for="map_url" class="form-label">Maps URL</label>
+                <input type="url" class="form-control" id="map_url" name="map_url"
+                       value="{{ data.map_url or '' }}" placeholder="https://goo.gl/maps/..." required>
+            </div>
+
+            <div class="mb-3">
+                <label for="img_url" class="form-label">Image URL</label>
+                <input type="url" class="form-control" id="img_url" name="img_url"
+                       value="{{ data.img_url or '' }}" placeholder="https://images.unsplash.com/..." required>
+            </div>
+
+            <div class="mb-3 form-check">
+                <input type="checkbox" class="form-check-input" id="has_wifi" name="has_wifi"
+                       {% if data.has_wifi %}checked{% endif %}>
+                <label class="form-check-label" for="has_wifi">Wifi Available</label>
+            </div>
+
+            <div class="mb-3 form-check">
+                <input type="checkbox" class="form-check-input" id="has_sockets" name="has_sockets"
+                       {% if data.has_sockets %}checked{% endif %}>
+                <label class="form-check-label" for="has_sockets">Power Sockets Available</label>
+            </div>
+
+            <div class="mb-3 form-check">
+                <input type="checkbox" class="form-check-input" id="can_take_calls" name="can_take_calls"
+                       {% if data.can_take_calls %}checked{% endif %}>
+                <label class="form-check-label" for="can_take_calls">Can Take Calls</label>
+            </div>
+
+            <div class="mb-4 form-check">
+                <input type="checkbox" class="form-check-input" id="has_toilet" name="has_toilet"
+                       {% if data.has_toilet %}checked{% endif %}>
+                <label class="form-check-label" for="has_toilet">Toilet Available</label>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100">{% if is_edit %}Update Cafe{% else %}Add Cafe{% endif %}</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+
