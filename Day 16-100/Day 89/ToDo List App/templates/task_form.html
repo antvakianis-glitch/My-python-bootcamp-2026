@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}{% if is_edit %}Edit Task{% else %}Add New Task{% endif %}{% endblock %}
+
+{% block content %}
+<div class="mx-auto my-4" style="max-width: 600px;">
+    <div class="card shadow border-0 p-4">
+        <h2 class="mb-4 text-center">{% if is_edit %}Edit Task{% else %}Add New Task{% endif %}</h2>
+
+        <form method="POST">
+            {# Title #}
+            <div class="mb-3">
+                <label for="title" class="form-label fw-bold">Title *</label>
+                <input type="text" class="form-control" id="title" name="title" maxlength="100" required
+                       value="{{ data.title or '' }}">
+            </div>
+
+            {# Description #}
+            <div class="mb-3">
+                <label for="description" class="form-label fw-bold">Description</label>
+                <textarea class="form-control" id="description" name="description" rows="3"
+                          maxlength="500">{{ data.description or '' }}</textarea>
+            </div>
+
+            <div class="row">
+
+                <div class="mb-3">
+                    <label for="category" class="form-label">Category</label>
+                    <select name="category" id="category" class="form-select">
+                {% for cat in CATEGORIES %}
+                    <option value="{{ cat }}" {% if data.category == cat %}selected{% endif %}>{{ cat }}</option>
+                {% endfor %}
+                    </select>
+                </div>
+
+                {# Priority: the options come from the PRIORITIES list #}
+                <div class="col-md-6 mb-3">
+                    <label for="priority" class="form-label fw-bold">Priority</label>
+                    <select class="form-select" id="priority" name="priority">
+                        {% for p in PRIORITIES %}
+                            <option value="{{ p }}"
+                                {% if data.priority == p or (not data.priority and p == 'Medium') %}selected{% endif %}>
+                                {{ p }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                {# Status: the options come from STATUSES, the names from STATUS_LABELS #}
+                <div class="col-md-6 mb-3">
+                    <label for="status" class="form-label fw-bold">Status</label>
+                    <select class="form-select" id="status" name="status">
+                        {% for s in STATUSES %}
+                            <option value="{{ s }}"
+                                {% if data.status == s or (not data.status and s == 'todo') %}selected{% endif %}>
+                                {{ STATUS_LABELS[s] }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            {# Due date: the form sends text like 2026-11-30 #}
+            <div class="mb-4">
+                <label for="due_date" class="form-label fw-bold">Due Date</label>
+                <input type="date" class="form-control" id="due_date" name="due_date"
+                       value="{{ data.due_date_raw or '' }}">
+            </div>
+
+            {# Recurrence / Repeat #}
+            <div class="mb-4">
+                <label for="recurrence" class="form-label fw-bold">Repeat</label>
+                <select class="form-select" id="recurrence" name="recurrence">
+                    <option value="none" {% if data.recurrence == 'none' or not data.recurrence %}selected{% endif %}>Does not repeat</option>
+                    <option value="daily" {% if data.recurrence == 'daily' %}selected{% endif %}>Daily</option>
+                    <option value="weekly" {% if data.recurrence == 'weekly' %}selected{% endif %}>Weekly</option>
+                    <option value="monthly" {% if data.recurrence == 'monthly' %}selected{% endif %}>Monthly</option>
+                </select>
+            </div>
+
+            <div class="d-flex justify-content-between">
+                <a href="{{ url_for('home') }}" class="btn btn-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary">
+                    {% if is_edit %}Update Task{% else %}Add Task{% endif %}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+

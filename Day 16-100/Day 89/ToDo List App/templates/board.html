@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+
+{% block title %}Task Manager - Kanban Board{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>My Task Board</h1>
+</div>
+
+<!-- Statistics Widgets Banner -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="p-3 bg-white border rounded shadow-sm text-center">
+            <span class="text-muted d-block small fw-bold">TOTAL TASKS</span>
+            <span class="fs-3 fw-bold text-dark">{{ total_count }}</span>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="p-3 bg-white border rounded shadow-sm text-center">
+            <span class="text-muted d-block small fw-bold">TO DO</span>
+            <span class="fs-3 fw-bold text-secondary">{{ todo_count }}</span>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="p-3 bg-white border rounded shadow-sm text-center">
+            <span class="text-muted d-block small fw-bold">IN PROGRESS</span>
+            <span class="fs-3 fw-bold text-primary">{{ doing_count }}</span>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="p-3 bg-white border rounded shadow-sm text-center">
+            <span class="text-muted d-block small fw-bold">COMPLETED</span>
+            <span class="fs-3 fw-bold text-success">{{ done_count }} <small class="fs-6 text-muted">({{ completion_rate }}%)</small></span>
+        </div>
+    </div>
+</div>
+
+{%- set percent = (done_count / total_count * 100) | int if total_count > 0 else 0 -%}
+
+{# Progress bar #}
+<div class="mb-4">
+    <div class="d-flex justify-content-between small text-muted mb-1">
+        <span>Progress: {{ done_count }} of {{ total_count }} completed</span>
+        <span>{{ percent }}%</span>
+    </div>
+    <div class="progress" style="height: 8px;">
+        <div class="progress-bar bg-success" role="progressbar" style="width: {{ percent }}%;" aria-valuenow="{{ percent }}" aria-valuemin="0" aria-valuemax="100"></div>
+    </div>
+</div>
+
+{# Filters and search #}
+<form method="GET" class="card card-body bg-light shadow-sm mb-4">
+    <div class="row g-2 align-items-center">
+        <div class="col-md-3">
+            <input type="text" name="q" class="form-control form-control-sm" placeholder="Search title or description..." value="{{ filters.q }}">
+        </div>
+
+        <div class="col-md-2">
+            <select name="priority" class="form-select form-select-sm">
+                <option value="">All Priorities</option>
+                {% for p in PRIORITIES %}
+                    <option value="{{ p }}" {% if filters.priority == p %}selected{% endif %}>{{ p }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <select name="category" class="form-select form-select-sm">
+                <option value="">All Categories</option>
+                {% for cat in CATEGORIES %}
+                <option value="{{ cat }}" {% if filters.category == cat %}selected{% endif %}>{{ cat }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <select name="sort" class="form-select form-select-sm">
+                <option value="">Sort by (Default)</option>
+                <option value="due_date" {% if filters.sort == 'due_date' %}selected{% endif %}>Due Date (Earliest first)</option>
+                <option value="due_date_desc" {% if filters.sort == 'due_date_desc' %}selected{% endif %}>Due Date (Latest first)</option>
+                <option value="title" {% if filters.sort == 'title' %}selected{% endif %}>Title (A-Z)</option>
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="overdue" id="overdueCheck" value="1" {% if filters.overdue %}checked{% endif %}>
+                <label class="form-check-label small fw-bold text-danger" for="overdueCheck">
+                    Overdue only
+                </label>
+            </div>
+        </div>
+
+        <div class="col-md-3 text-md-end">
+            <button type="submit" class="btn btn-sm btn-primary px-3">Filter</button>
+            <a href="{{ url_for('home') }}" class="btn btn-sm btn-outline-secondary ms-1">Clear</a>
+        </div>
+    </div>
+</form>
+
+{# How many tasks match the filters #}
+{% if filters.q or filters.priority or filters.category or filters.overdue or filters.sort %}
+    <div class="small text-muted mb-3">
+        Showing {{ filtered_count }} of {{ total_count }} tasks matching filters.
+    </div>
+{% endif %}
+
+<div class="row">
+    {% for status in STATUSES %}
+    <div class="col-md-4 mb-3">
+        {# data-status tells the JavaScript which column a card was dropped into #}
+        <div class="kanban-column p-3 h-100 shadow-sm bg-white border-top border-4 border-{{ STATUS_COLORS[status] }}" data-status="{{ status }}">
+
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="m-0 text-capitalize text-dark">
+                    {{ STATUS_LABELS[status] }}
+                    <span class="badge bg-{{ STATUS_COLORS[status] }} ms-1">
+                        {{ tasks_by_status[status] | length }}
+                    </span>
+                </h5>
+                <a href="{{ url_for('add_task', status=status) }}" class="btn btn-sm btn-outline-secondary py-0 px-2"
+                    title="Add task to {{ STATUS_LABELS[status] }}"
+                    aria-label="Add task to {{ STATUS_LABELS[status] }}">+</a>
+            </div>
+
+            <hr>
+
+            {# The cards live in this container, and SortableJS makes it a drop zone #}
+            <div class="task-container" style="min-height: 200px;">
+                {% for task in tasks_by_status[status] %}
+                    {% include "task_card.html" %}
+                {% else %}
+                    {% if filters.q or filters.priority or filters.category or filters.overdue or filters.sort %}
+                        <p class="text-muted text-center fst-italic my-4 small">No tasks match your filters. <br><a href="{{ url_for('home') }}" class="text-decoration-none">Clear filters</a></p>
+                    {% else %}
+                        <p class="text-muted text-center fst-italic my-4">No tasks here</p>
+                    {% endif %}
+                {% endfor %}
+            </div>
+
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
+
+{# Scripts only for this page. This block sits OUTSIDE the content block, after its endblock. #}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const containers = document.querySelectorAll(".kanban-column .task-container");
+
+    containers.forEach(container => {
+        new Sortable(container, {
+            group: "kanban",
+            animation: 150,
+            sort: false,   // cards can move between columns, but not be re-ordered inside one
+            onEnd: function (evt) {
+                // Dropped in the same column: nothing to save
+                if (evt.from === evt.to) return;
+
+                const taskId = evt.item.dataset.taskId;
+                const newColumn = evt.to.closest(".kanban-column");
+                if (!newColumn) return;
+                const newStatus = newColumn.dataset.status;
+
+                fetch(`/update-status/${taskId}`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ status: newStatus })
+                })
+                .then(response => {
+                    if (!response.ok) throw new Error("Server answered " + response.status);
+                    return response.json();
+                })
+                .then(data => {
+                    if (!data.success) throw new Error("Update was refused");
+                    location.reload();
+                })
+                .catch(err => {
+                    console.error("Could not move the task:", err);
+                    // Reload so the screen shows what is really saved in the database
+                    location.reload();
+                });
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,87 @@
+/* Columns follow the theme by themselves: Bootstrap changes --bs-tertiary-bg in dark mode */
+.kanban-column {
+    background-color: var(--bs-tertiary-bg);
+    border-radius: 0.375rem;
+}
+
+.task-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    cursor: grab;
+}
+
+.task-card:hover {
+    transform: translateY(-2px);
+    /* !important is needed here because Bootstrap's .shadow-sm also uses it */
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+}
+
+.task-card:active {
+    cursor: grabbing;
+}
+
+/* Keeps empty columns tall enough to drop a card into.
+   Do not repeat this as an inline style in the HTML, because the inline style would win. */
+.task-container {
+    min-height: 350px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .task-card {
+        transition: none;
+    }
+    .task-card:hover {
+        transform: none;
+    }
+}
+
+/* Dark palette: change only the variables. Bootstrap uses them for the page, cards, borders and text. */
+[data-bs-theme="dark"] {
+    --bs-body-bg: #1e1e24;
+    --bs-body-color: #e4e4e7;
+    --bs-tertiary-bg: #27272a;
+    --bs-border-color: #3f3f46;
+}
+
+[data-bs-theme="dark"] .kanban-column,
+[data-bs-theme="dark"] .card,
+[data-bs-theme="dark"] .bg-white,
+[data-bs-theme="dark"] .bg-light {
+    background-color: #27272a !important;
+    color: #e4e4e7 !important;
+    border-color: #3f3f46 !important;
+}
+
+[data-bs-theme="dark"] .card-title,
+[data-bs-theme="dark"] .kanban-column h5,
+[data-bs-theme="dark"] .text-dark,
+[data-bs-theme="dark"] .fw-bold {
+    color: #f4f4f5 !important;
+}
+
+[data-bs-theme="dark"] .text-muted,
+[data-bs-theme="dark"] .card-body p {
+    color: #a1a1aa !important;
+}
+
+/* Styling για το ενεργό στοιχείο στο Theme Dropdown */
+.dropdown-item.active,
+.dropdown-item:active {
+    background-color: var(--bs-primary) !important;
+    color: #ffffff !important;
+}
+
+/* Υποστήριξη dark mode για τα dropdown items */
+[data-bs-theme="dark"] .dropdown-menu {
+    background-color: #27272a;
+    border-color: #3f3f46;
+}
+
+[data-bs-theme="dark"] .dropdown-item {
+    color: #e4e4e7;
+}
+
+[data-bs-theme="dark"] .dropdown-item:hover,
+[data-bs-theme="dark"] .dropdown-item:focus {
+    background-color: #3f3f46;
+    color: #f4f4f5;
+}
