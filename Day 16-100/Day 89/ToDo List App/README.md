@@ -28,4 +28,4 @@ A modern, component-based Kanban task manager application built with **Flask**, 
 
 1. **Clone the repository:**
    ```bash
-   git clone [https://github.com/your-username/your-repo-name.git](https://github.com/your-username/your-repo-name.git)
+   git clone https://github.com/antvakianis-glitch/My-python-bootcamp-2026.git
