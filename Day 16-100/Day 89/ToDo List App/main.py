@@ -113,7 +113,7 @@ def seed_database():
 
 
 def get_filtered_tasks_query():
-    """Χτίζει και επιστρέφει ένα βασικό ερώτημα SQLAlchemy με όλα τα φίλτρα εφαρμοσμένα."""
+
     query = select(Task)
 
 
@@ -248,10 +248,6 @@ def validate(data):
     return None
 
 
-import calendar
-from datetime import date, timedelta
-
-
 def calculate_next_due_date(current_due_date, recurrence):
     base_date = current_due_date or date.today()
 
@@ -315,7 +311,7 @@ def move_task(task_id):
         task.status = new_status
 
 
-        if old_status != 'completed' and new_status == 'completed' and task.recurrence and task.recurrence != 'none':
+        if old_status != 'done' and new_status == 'done' and task.recurrence and task.recurrence != 'none':
             next_date = calculate_next_due_date(task.due_date, task.recurrence)
 
             next_task = Task(
@@ -385,7 +381,7 @@ def update_status(task_id):
         task.status = new_status
 
 
-        if old_status != 'completed' and new_status == 'completed' and task.recurrence and task.recurrence != 'none':
+        if old_status != 'done' and new_status == 'done' and task.recurrence and task.recurrence != 'none':
             next_date = calculate_next_due_date(task.due_date, task.recurrence)
 
             next_task = Task(
