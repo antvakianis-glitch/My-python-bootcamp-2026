@@ -1,0 +1,2 @@
+# No external third-party packages required.
+# Uses Python Standard Library modules only (tkinter, time, datetime).
